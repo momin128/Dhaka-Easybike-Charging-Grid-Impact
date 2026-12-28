@@ -51,10 +51,10 @@ chart, map or table to read the exact value: time and MW on the load curves, fee
 road link and daily easy-bikes on the traffic map, and so on. The pictures below show each dashboard with the pointer on
 a chart.
 
-### 🌐 Website: **<https://momin128.github.io/Dhaka-Easybike-Charging-Grid-Impact/>**
+### 🌐 Website: **<https://momin128.github.io/dhaka-easybike-dashboards/>**
 
 Click the link and the dashboards open in your browser, exactly as below, with nothing to install. Each dashboard has its
-own link: `…/Dhaka-Easybike-Charging-Grid-Impact/files/?tab=1` to `?tab=18`.
+own link: `https://momin128.github.io/dhaka-easybike-dashboards/files/?tab=1` to `?tab=18`.
 
 **Or open them from your own copy (no installation, Chrome or Edge):**
 
@@ -209,7 +209,8 @@ All commands run from the repository root.
 | Dashboard data | `python src/simwrapper_dashboards.py`<br>`python src/simwrapper_extras.py`<br>`python src/simwrapper_result_tables.py`<br>`python src/embed_dashboard_images.py` | `output/` | |
 
 The website is SimWrapper ([GPL-3.0](https://github.com/simwrapper/simwrapper)) with `output/` inside it, built by
-`bash site/build_site.sh push` and served by GitHub Pages from the `gh-pages` branch.
+`bash site/build_site.sh push` and served by GitHub Pages from the `gh-pages` branch of
+[momin128/dhaka-easybike-dashboards](https://github.com/momin128/dhaka-easybike-dashboards).
 
 Notes:
 

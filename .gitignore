@@ -7,7 +7,9 @@ raw/dpdc_gis/*
 raw/osm/
 raw/boundaries/
 # MATSim run folders (several GB)
-matsim/run*/
+matsim/run*/*
+# keep the charging log of the paper run (read by src/optimize_charging.py)
+!matsim/run2/ev_charging_activities.csv.gz
 matsim/seed_*/
 matsim/output/
 data/matsim_seed_*/

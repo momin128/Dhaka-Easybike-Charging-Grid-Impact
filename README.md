@@ -2,6 +2,7 @@
 
 # Charging Behaviour and Grid Impacts of Electric Three-Wheelers in Dhaka: Peak Demand, Coordination, and Feeder Constraints
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/momin128/Dhaka-Easybike-Charging-Grid-Impact/blob/main/notebooks/dhaka_easybike_colab.ipynb)
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](LICENSE)
 [![Data: CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-lightgrey.svg)](LICENSE-DATA)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)
@@ -103,6 +104,7 @@ in `output/`. Pictures in the text panels are embedded, so the folder works on a
 ## Repository structure
 
 ```
+├── notebooks/                    Google Colab notebook that reruns the models and shows Tables II–IV and Figs. 2–6
 ├── src/                          Python and Java code of all models (run order below)
 │   └── figures/                  Scripts for the paper figures and dashboard pictures
 ├── data/                         Measured and surveyed inputs, thanas, MATSim agents (see DATA_SOURCES.md)
@@ -182,6 +184,16 @@ peak here is 2,382 MW.
 ---
 
 ## How to run
+
+### Google Colab (no installation)
+
+Open [the notebook in Colab](https://colab.research.google.com/github/momin128/Dhaka-Easybike-Charging-Grid-Impact/blob/main/notebooks/dhaka_easybike_colab.ipynb) (or use the badge at the top) and choose `Runtime → Run all`.
+It downloads the code and the DPDC GIS layers, reruns the city load model, the coordinated-charging linear programs,
+the feeder power flow and the calibration test, and shows Tables II–IV and Figs. 2–6 of the paper (about 10–15 minutes;
+set `QUICK = True` in the first code cell to skip the calibration test). The MATSim agent model is not run in Colab;
+its stored results in `output/matsim/` are used.
+
+### Local
 
 Python 3.10+ and the packages in `requirements.txt`. The MATSim steps also need Java 21+ and a MATSim 2026.0 jar with the
 `ev` contrib (for example the [matsim-example-project](https://github.com/matsim-org/matsim-example-project) built with

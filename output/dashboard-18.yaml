@@ -1,0 +1,8 @@
+header:
+  tab: "Figures"
+  title: "Report figures"
+layout:
+  row1:
+    - type: "text"
+      title: "Figures"
+      file: "dash/md_figures.md"

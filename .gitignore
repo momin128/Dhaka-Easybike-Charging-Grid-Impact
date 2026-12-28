@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# downloaded at run time (see DATA_SOURCES.md)
+raw/dpdc_gis/*
+!raw/dpdc_gis/README.md
+raw/osm/
+raw/boundaries/
+# MATSim run folders (several GB)
+matsim/run*/
+matsim/seed_*/
+matsim/output/
+data/matsim_seed_*/
+
+# SimWrapper website build (site/build_site.sh)
+site/simwrapper/

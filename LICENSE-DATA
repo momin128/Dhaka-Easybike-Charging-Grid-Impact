@@ -1,0 +1,19 @@
+The data derived by the authors in data/, the model results in output/ (including the SimWrapper
+dashboards), the MATSim scenario in matsim/scenario/ and the figures in figures/ are licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+Copyright (c) 2026 the authors listed in CITATION.cff.
+
+You are free to share and adapt the material for any purpose, provided that you give
+appropriate credit (cite the paper listed in README.md and CITATION.cff), provide a link to
+the license, and indicate if changes were made.
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Third-party data keep their own licences (see DATA_SOURCES.md):
+- raw/grid/pgcb/ (PGCB demand, UCI Machine Learning Repository): CC BY 4.0
+- raw/grid/DESCO_*.csv (Mendeley Data): CC BY 4.0
+- raw/osm_power/, matsim/scenario/network.xml.gz and road data derived from OpenStreetMap:
+  (c) OpenStreetMap contributors, Open Database License (ODbL) 1.0
+- DPDC GIS layers are not included; they remain DPDC's property and are downloaded by
+  src/download_dpdc_gis.py.

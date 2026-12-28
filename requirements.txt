@@ -1,0 +1,7 @@
+numpy>=2.0
+pandas>=2.2
+scipy>=1.13      # linear program (HiGHS) in src/optimize_charging.py
+matplotlib>=3.9
+shapely>=2.0
+pandapower>=3.0  # power flow in src/dpdc_feeder_powerflow.py and src/grid_impact_pandapower.py
+openpyxl>=3.1    # reads the PGCB Excel file

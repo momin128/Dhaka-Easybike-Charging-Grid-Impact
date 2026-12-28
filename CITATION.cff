@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use these data or this code, please cite the paper below."
+title: "Charging Behaviour and Grid Impacts of Electric Three-Wheelers in Dhaka: data and code"
+type: software
+license: MIT
+repository-code: "https://github.com/momin128/Dhaka-Easybike-Charging-Grid-Impact"
+keywords:
+  - electric three-wheelers
+  - easy-bike
+  - lead-acid battery charging
+  - coordinated charging
+  - distribution feeder
+  - MATSim
+  - SimWrapper
+  - Dhaka
+authors: &authors
+  - given-names: Mohammad Mominur
+    family-names: Rahman
+    affiliation: "KTH Royal Institute of Technology"
+preferred-citation:
+  type: unpublished
+  title: "Charging Behaviour and Grid Impacts of Electric Three-Wheelers in Dhaka: Peak Demand, Coordination, and Feeder Constraints"
+  authors: *authors
+  year: 2026
+  notes: "Manuscript for IEEE Transactions on Transportation Electrification; details will be updated after publication"

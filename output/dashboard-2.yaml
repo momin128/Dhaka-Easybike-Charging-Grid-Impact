@@ -6,10 +6,10 @@ layout:
   row1:
     - type: "line"
       title: "Charging load over the day (MW)"
-      description: "2 million and 1 million vehicles, with the earlier assumption for comparison"
+      description: "Surveyed plug-in times and the measured charge curve, 2 and 1 million vehicles; and energy-based estimates for 2 million with the same nightly energy (16.8 GWh) at constant power: over 21:00-08:00, plug-in spread 21:00-24:00, or surveyed plug-in times (paper Fig. 2c)"
       dataset: "dash/load_day.csv"
       x: "time"
-      columns: ["2 million vehicles", "1 million vehicles", "Earlier assumption 2 million", "Earlier assumption 1 million"]
+      columns: ["2 million vehicles", "1 million vehicles", "Constant power 21-08 h", "Constant power plug-in 21-24 h", "Constant power surveyed plug-in"]
       xAxisName: "Time of day"
       yAxisName: "MW"
   row2:

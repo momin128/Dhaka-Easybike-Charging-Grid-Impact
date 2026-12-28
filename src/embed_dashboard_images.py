@@ -10,7 +10,7 @@ import base64, glob, os, re, shutil
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(B, "output"); TPL = os.path.join(OUT, "dash", "md_templates")
 FILES = ["dash/md_calibration_fig.md", "dash/md_feeders.md", "dash/md_feeder_pf_fig.md", "dash/md_figures.md",
-         "dash/md_overview.md", "dash/md_testfeeder.md", "survey_model/figures.md"]
+         "dash/md_overview.md", "dash/md_testfeeder.md"]
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml"}
 os.makedirs(TPL, exist_ok=True)
 pat = re.compile(r"\((?:http://localhost:\d+/)([^)\s]+\.(?:png|jpe?g|svg))\)", re.I)

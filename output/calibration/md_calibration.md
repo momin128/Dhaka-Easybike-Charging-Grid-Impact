@@ -10,7 +10,7 @@
   - timing: the two survey tables (Awal et al. 2019).
 
 **Recovery test** (20 synthetic feeders per case, known truth):
-- With a well-matched control feeder, smoothed to its average daily shape, night energy and peak are recovered within 4–5 %, and the 90 % interval holds the truth 85–95 % of the time. 7 days of data are already enough.
+- With a well-matched control feeder, smoothed to its average daily shape, the median error of night energy is 2–4 % (median absolute error 4–5 %), and the 90 % interval holds the truth 85–95 % of the time. 7 days of data are already enough (paper Fig. 6c).
 - Using the control hour by hour biases the result by −8 %, because its own noise leaks in. Smoothing is therefore the default.
 - If the control's evening shape differs by 8 %, or there is no control, the bias is −5 to −7 % and the intervals are too narrow. An evening shape difference cannot be told apart from charging onset.
 - The control feeder is therefore the critical choice.

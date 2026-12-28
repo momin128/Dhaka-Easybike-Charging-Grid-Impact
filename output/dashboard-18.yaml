@@ -1,8 +1,9 @@
 header:
   tab: "Figures"
-  title: "Report figures"
+  title: "Figures of the paper"
+  description: "Figs. 2-6 of the paper; Fig. 1 is on the Overview tab."
 layout:
   row1:
     - type: "text"
-      title: "Figures"
+      title: "Paper figures"
       file: "dash/md_figures.md"

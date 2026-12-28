@@ -77,11 +77,11 @@ Nothing is uploaded: SimWrapper runs in the browser and reads the files from you
 | | |
 |:---:|:---:|
 | <img src="figures/simwrapper/01_overview.jpg" width="100%"> | <img src="figures/simwrapper/02_charging_demand.jpg" width="100%"> |
-| **1. Overview.** Headline results with Monte Carlo percentiles, inputs and their sources, study workflow. | **2. Charging demand.** Citywide load over the day for 2 and 1 million vehicles and all scenarios. Pointer: 1,823 MW at 02:30. |
+| **1. Overview.** Headline results (2,282 MW against 1,525–1,781 MW for the same energy at constant power), Monte Carlo percentiles, inputs and their sources, and Fig. 1 of the paper. | **2. Charging demand.** Citywide load over the day for 2 and 1 million vehicles, the energy-based references with the same energy, and all scenarios. Pointer: 1,525 MW, energy spread evenly over 21:00–08:00. |
 | <img src="figures/simwrapper/03_thanas.jpg" width="100%"> | <img src="figures/simwrapper/04_dpdc_feeders.jpg" width="100%"> |
 | **3. Thanas.** Population density and charging peak per km² in the 42 city thanas. Pointer: values of one thana in the side panel. | **4. DPDC feeders.** Easy-bike peak per feeder (MW) and as % of transformer capacity, 712 feeder areas. Pointer: feeder 20411, Jigatola, 1.11 MW. |
 | <img src="figures/simwrapper/05_national_grid.jpg" width="100%"> | <img src="figures/simwrapper/06_test_feeder.jpg" width="100%"> |
-| **5. National grid.** Easy-bike load against PGCB hourly demand and load shedding. Pointer: 1,851 MW at 02:00. | **6. Test feeder.** Lowest voltage on the IEEE 33-bus feeder against the number of easy-bikes, per charging pattern. |
+| **5. National grid.** Easy-bike load against PGCB hourly demand and load shedding. Pointer: 771 MW at 03:00 with 1 million vehicles. | **6. Test feeder.** Lowest voltage on the IEEE 33-bus feeder against the number of easy-bikes, per charging pattern. |
 | <img src="figures/simwrapper/07_uncertainty.jpg" width="100%"> | <img src="figures/simwrapper/08_survey_inputs.jpg" width="100%"> |
 | **7. Uncertainty.** Peak distribution over 20,000 Monte Carlo draws and what drives it. Pointer: 21 % of draws at 1,500–1,750 MW. | **8. Survey and inputs.** Surveyed plug-in shares, the measured charge curve and every parameter with its source. |
 | <img src="figures/simwrapper/09_agent_model.jpg" width="100%"> | <img src="figures/simwrapper/10_ev_charging.jpg" width="100%"> |
@@ -93,7 +93,7 @@ Nothing is uploaded: SimWrapper runs in the browser and reads the files from you
 | <img src="figures/simwrapper/15_optimised_charging.jpg" width="100%"> | <img src="figures/simwrapper/16_calibration.jpg" width="100%"> |
 | **15. Optimised charging.** Load under each charging strategy, scenario table, feeder maps before and after coordination. Pointer: lowest possible peak, 1,611 MW. | **16. Calibration.** Synthetic recovery test of the feeder calibration and the agent model checked against the survey. |
 | <img src="figures/simwrapper/17_feeder_power_flow.jpg" width="100%"> | <img src="figures/simwrapper/18_figures.jpg" width="100%"> |
-| **17. Feeder power flow.** Line loading and voltage on three rebuilt DPDC 11 kV feeders, single-line diagrams, results table. | **18. Figures.** Report figures: load over the day with national demand, population density, work plan. |
+| **17. Feeder power flow.** Line loading and voltage on three rebuilt DPDC 11 kV feeders, single-line diagrams, results table. | **18. Figures.** Figs. 2–6 of the paper with their captions and links to the matching interactive tabs. |
 
 The dashboards are the `output/dashboard-*.yaml` files; each reads the CSV, GeoJSON and Markdown files next to it
 in `output/`. Pictures in the text panels are embedded, so the folder works on any computer.

@@ -14,6 +14,8 @@
   - a heavier conductor (Wolf) gives 104–135 %.
 - **Voltage** at the transformers stays above 0.90 pu (lowest 0.908, Matuail, uncontrolled). Coordination raises the lowest voltage by 0.013–0.018 pu.
 - **Transformers:** on Manda all 54 exceed 100 % uncontrolled (124 %); coordination brings them to 93 %.
+- **Route rebuilt another way** (`results_topology.csv`): a tree over the transformer poles alone gives 173–253 % uncontrolled and 147–190 % coordinated, because the first span carries the whole feeder current. Only a shortest-path tree that leaves the substation on several circuits lowers it, to 62–114 % and 50–86 %, which amounts to feeder splitting.
+- On the IEEE 33-bus test feeder, by contrast, voltage binds first (tab *Test feeder*).
 
 **Limits:**
 - The route and conductor are rebuilt or assumed.

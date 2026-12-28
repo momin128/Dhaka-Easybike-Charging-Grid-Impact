@@ -1,15 +1,13 @@
 """Collect every model result into output/dash/ with plain names for the SimWrapper dashboards (output/dashboard-*.yaml).
 
 Main results = src/easybike_survey_model.py (surveyed plug-in times, measured charge curve), 2 M and 1 M fleet.
-"Earlier assumption" = src/easybike_model.py (plug-in 21:00-24:00, constant power), kept for comparison.
+Energy-based references with the same nightly energy (constant power) = src/equal_energy_reference.py, as in the paper (v3).
+Paper figures (Figs. 1-6) are shown on the Overview and Figures tabs; pictures that repeat an interactive chart are not used.
 Run after both models and the grid scripts. Usage: python src/simwrapper_dashboards.py
 """
 import os
 import shutil
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -17,21 +15,24 @@ os.chdir(ROOT)
 DST = "output/dash"
 os.makedirs(DST, exist_ok=True)
 S = lambda p: pd.read_csv(p).set_index("key")["value"]
-main, main1, old, old1 = S("output/survey_model/summary.csv"), S("output/survey_model_1M/summary.csv"), S("output/summary.csv"), S("output/fleet_1M/summary.csv")
+main, main1 = S("output/survey_model/summary.csv"), S("output/survey_model_1M/summary.csv")
+eq = pd.read_csv("output/survey_model/equal_energy_reference.csv")              # 2 M fleet; 1 M = half (linear in fleet)
+EQ = {"flat_21_08_MW": "energy over 11 h 21:00-08:00", "uniform_21_24_MW": "plug-in spread 21:00-24:00", "survey_constant_MW": "surveyed plug-in times"}
 f = lambda x: float(x)
 
 # headline numbers
-rows = [
-    ("Night peak, uncontrolled (MW)", main["peak_uncontrolled_MW"], main1["peak_uncontrolled_MW"], old["peak_uncontrolled_MW"], old1["peak_uncontrolled_MW"]),
-    ("Peak, 5th percentile (MW)", main["peak_MW_p5"], main1["peak_MW_p5"], old["peak_MW_p5"], old1["peak_MW_p5"]),
-    ("Peak, median (MW)", main["peak_MW_p50"], main1["peak_MW_p50"], old["peak_MW_p50"], old1["peak_MW_p50"]),
-    ("Peak, 95th percentile (MW)", main["peak_MW_p95"], main1["peak_MW_p95"], old["peak_MW_p95"], old1["peak_MW_p95"]),
-    ("Energy per night (MWh)", main["energy_per_night_MWh"], main1["energy_per_night_MWh"], old["energy_per_night_MWh"], old1["energy_per_night_MWh"]),
-    ("Share of national demand at 01:00 (%)", main["easybike_share_of_national_at_01h_pct"], main1["easybike_share_of_national_at_01h_pct"], old["easybike_share_of_national_at_01h_pct"], old1["easybike_share_of_national_at_01h_pct"]),
-    ("DPDC feeders above 20 % of transformer capacity", main["dpdc_feeders_over_20pct_of_dt_capacity"], main1["dpdc_feeders_over_20pct_of_dt_capacity"], None, None),
-    ("DPDC feeders above 50 % of transformer capacity", main["dpdc_feeders_over_50pct_of_dt_capacity"], main1["dpdc_feeders_over_50pct_of_dt_capacity"], None, None),
+rows = [("Night peak, uncontrolled (MW)", main["peak_uncontrolled_MW"], main1["peak_uncontrolled_MW"])]
+rows += [(f"Same energy at constant power, {v} (MW)", eq[k].max(), eq[k].max() / 2) for k, v in EQ.items()]
+rows += [
+    ("Peak, 5th percentile (MW)", main["peak_MW_p5"], main1["peak_MW_p5"]),
+    ("Peak, median (MW)", main["peak_MW_p50"], main1["peak_MW_p50"]),
+    ("Peak, 95th percentile (MW)", main["peak_MW_p95"], main1["peak_MW_p95"]),
+    ("Energy per night (MWh)", main["energy_per_night_MWh"], main1["energy_per_night_MWh"]),
+    ("Share of national demand at 01:00 (%)", main["easybike_share_of_national_at_01h_pct"], main1["easybike_share_of_national_at_01h_pct"]),
+    ("DPDC feeders above 20 % of transformer capacity", main["dpdc_feeders_over_20pct_of_dt_capacity"], main1["dpdc_feeders_over_20pct_of_dt_capacity"]),
+    ("DPDC feeders above 50 % of transformer capacity", main["dpdc_feeders_over_50pct_of_dt_capacity"], main1["dpdc_feeders_over_50pct_of_dt_capacity"]),
 ]
-h = pd.DataFrame(rows, columns=["Result", "2 million vehicles", "1 million vehicles", "Earlier assumption, 2 million", "Earlier assumption, 1 million"])
+h = pd.DataFrame(rows, columns=["Result", "2 million vehicles", "1 million vehicles"])
 for c in h.columns[1:]:
     h[c] = pd.to_numeric(h[c]).round(1)
 h.to_csv(f"{DST}/headline.csv", index=False)
@@ -39,20 +40,21 @@ h.to_csv(f"{DST}/headline.csv", index=False)
 # inputs with sources
 pd.DataFrame([
     ("Fleet", "2 million (1 million comparison)", "CPD 2025 Table 3; city corporations 0.5-1 million (sec. 4.7.1)", "same"),
-    ("Plug-in times", "20 % by 20:00, 20-40 % 20-21 h, 50-90 % 21-22 h, all by 22:00", "Survey of >200 easy bikes, Awal et al. 2019 (two papers)", "uniform 21:00-24:00"),
+    ("Plug-in times", "20 % by 20:00, 20-40 % 20-21 h, 50-90 % 21-22 h, all by 22:00", "Survey of >200 easy bikes, Awal et al. 2019 (two papers)", "uniform 21:00-24:00, or the surveyed times"),
     ("Unplug times", "40 % leave 06-07 h, 30 % 07-08 h, rest by 08:00", "Same survey", "all at 08:00"),
-    ("Charge profile", "measured lead-acid taper, about 1.25 kW falling to 0.55 kW from the grid", "Fattah 2018, AIUB MEng thesis, Table B.1 (9.05 kWh DC over 10 h)", "constant 0.64 kW"),
-    ("Energy per vehicle-night", "9.32 kWh (range 7-12)", "Al-Amin & Sahabuddin 2023 survey, cited by Das et al. 2025", "7 kWh"),
-    ("Charger efficiency", "0.80 (0.75-0.90)", "ASSUMPTION, consistent with CPD 10-12 kWh per full charge", "-"),
-    ("Share charging per night", "0.9 (0.5-1.0)", "ASSUMPTION; 0.5 = Awal et al. assumption", "0.9 (0.8-1.0)"),
-    ("Grid", "18,741 DPDC transformers on 651 feeders; PGCB national demand", "DPDC public GIS (ArcGIS Online); PGCB via UCI 1175", "national demand only"),
-], columns=["Input", "Value used", "Source", "Earlier assumption"]).to_csv(f"{DST}/inputs.csv", index=False)
+    ("Charge profile", "measured lead-acid taper, about 1.25 kW falling to 0.55 kW from the grid", "Fattah 2018, AIUB MEng thesis, Table B.1 (9.05 kWh DC over 10 h)", "constant power E/T until 08:00"),
+    ("Energy per vehicle-night", "9.32 kWh (range 7-12)", "Al-Amin & Sahabuddin 2023 survey, cited by Das et al. 2025", "same (16.8 GWh per night)"),
+    ("Charger efficiency", "0.80 (0.75-0.90)", "ASSUMPTION, consistent with CPD 10-12 kWh per full charge", "same"),
+    ("Share charging per night", "0.9 (0.5-1.0)", "ASSUMPTION; 0.5 = Awal et al. assumption", "same"),
+    ("Grid", "18,741 DPDC transformers on 651 feeders; PGCB national demand", "DPDC public GIS (ArcGIS Online); PGCB via UCI 1175", "-"),
+], columns=["Input", "Value used", "Source", "Energy-based reference (same energy)"]).to_csv(f"{DST}/inputs.csv", index=False)
 
 # load over the day
 p, p1 = pd.read_csv("output/survey_model/profiles_15min.csv"), pd.read_csv("output/survey_model_1M/profiles_15min.csv")
-o, o1 = pd.read_csv("output/profiles_15min.csv"), pd.read_csv("output/fleet_1M/profiles_15min.csv")
-pd.DataFrame({"time": p.time, "2 million vehicles": p.uncontrolled_MW, "1 million vehicles": p1.uncontrolled_MW,
-              "Earlier assumption 2 million": o.uncontrolled_MW, "Earlier assumption 1 million": o1.uncontrolled_MW}).to_csv(f"{DST}/load_day.csv", index=False)
+ld = pd.DataFrame({"time": p.time, "2 million vehicles": p.uncontrolled_MW, "1 million vehicles": p1.uncontrolled_MW})
+SHORT = {"flat_21_08_MW": "Constant power 21-08 h", "uniform_21_24_MW": "Constant power plug-in 21-24 h", "survey_constant_MW": "Constant power surveyed plug-in"}
+ld = ld.merge(eq.rename(columns=SHORT), on="time", how="left")      # same nightly energy, 2 million
+ld.to_csv(f"{DST}/load_day.csv", index=False)
 NAMES = {"uncontrolled": "Uncontrolled", "timer_from_23h": "Timer: charging held until 23:00", "faster_8h_chargers": "Faster chargers (8 h)",
          "solar_hubs_30pct": "30 % at daytime solar hubs", "midday_topup_20pct": "20 % top up 13:00-16:00",
          "outage_00-02": "Power cut 00:00-02:00", "hot_season": "Hot season (+20 % energy)"}
@@ -109,22 +111,19 @@ pl.iloc[:, :3].set_axis(["Period", "Connected EICT table (%)", "Connected Energy
 pr = pd.read_csv("output/survey_model/parameters.csv")
 pr.to_csv(f"{DST}/parameters.csv", index=False)
 
-# figures (neutral labels)
-x = [i / 4 for i in range(96)]
-fig, ax = plt.subplots(figsize=(10, 4.6))
-ax.plot(x, p.uncontrolled_MW, color="#A84B0F", lw=2.4, label="2 million vehicles")
-ax.plot(x, p1.uncontrolled_MW, color="#2B4FD6", lw=2.2, label="1 million vehicles")
-ax.plot(x, p.timer_from_23h_MW, color="#1F6E54", lw=1.6, ls="-.", label="2 million, timer from 23:00")
-ax.plot(x, o.uncontrolled_MW, color="#999", lw=1.6, ls="--", label="earlier assumption (plug-in 21-24 h, constant power), 2 million")
-ax.set_xlim(0, 24); ax.set_xticks(range(0, 25, 3)); ax.set_xlabel("hour"); ax.set_ylabel("charging load, MW"); ax.grid(alpha=.3)
-ax2 = ax.twinx(); ax2.fill_between(g.hour + 0.5, g.national_demand_MW, color="#172440", alpha=.07, step="mid")
-ax2.set_ylabel("national demand, MW (shaded)"); ax2.set_ylim(0, g.national_demand_MW.max() * 1.25)
-ax.legend(fontsize=8, loc="upper center"); ax.set_title("Dhaka easy-bike charging load over the day")
-fig.tight_layout(); fig.savefig(f"{DST}/fig_load_day.png", dpi=150)
-for src, name in [("report/figure1_overview.png", "fig_overview.png"), ("report/figure2_timeline.png", "fig_workplan.png"),
-                  ("output/survey_model/fig_dpdc_feeders.png", "fig_dpdc_feeders.png"), ("output/survey_model/grid_impact/fig_dhaka_substations.png", "fig_substations.png"),
-                  ("output/survey_model/grid_impact/fig_hosting_sweep.png", "fig_test_feeder_sweep.png"), ("output/survey_model/grid_impact/fig_daily_2000.png", "fig_test_feeder_day.png"),
-                  ("output/fig_thana_population_density.png", "fig_population_density.png"), ("output/fig_workflow.svg", "fig_workflow.svg")]:
-    if os.path.exists(src):                     # the two report/ pictures are kept in output/dash/ in the public repository
+# figures: the paper's figures (v3), reduced for the web; other pictures only where no interactive chart shows the same
+from PIL import Image
+FIGS = "report/paper/figs" if os.path.isdir("report/paper/figs") else "figures"
+for n in ["fig1_framework", "fig2_inputs_load", "fig3_maps", "fig4_coordination", "fig5_powerflow", "fig6_uncertainty_calibration"]:
+    im = Image.open(f"{FIGS}/{n}.png").convert("RGB")
+    im.thumbnail((1800, 1800))
+    im.save(f"{DST}/paper_{n}.png", optimize=True)
+for src, name in [("output/survey_model/grid_impact/fig_dhaka_substations.png", "fig_substations.png"),
+                  ("output/survey_model/grid_impact/fig_daily_2000.png", "fig_test_feeder_day.png")]:
+    if os.path.exists(src):
         shutil.copy(src, f"{DST}/{name}")
+for old in ["fig_load_day.png", "fig_overview.png", "fig_workplan.png", "fig_dpdc_feeders.png", "fig_test_feeder_sweep.png",
+            "fig_population_density.png", "fig_workflow.png", "fig_workflow.svg"]:
+    if os.path.exists(f"{DST}/{old}"):
+        os.remove(f"{DST}/{old}")                  # replaced by the paper figures or shown by an interactive chart
 print("written", sorted(os.listdir(DST)))

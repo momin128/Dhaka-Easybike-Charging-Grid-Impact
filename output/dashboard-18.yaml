@@ -1,9 +1,219 @@
 header:
   tab: "Figures"
-  title: "Figures of the paper"
-  description: "Figs. 2-6 of the paper; Fig. 1 is on the Overview tab."
+  title: "Figures of the paper (interactive)"
+  description: "Figs. 2-6 of the paper drawn from the same data; move the mouse over a chart or map to read the values. Fig. 1 is on the Overview tab."
 layout:
-  row1:
+  fig2:
+    - type: "line"
+      title: "Fig. 2a Surveyed plug-in"
+      width: 1
+      dataset: "paperfigs/fig2a_plugin.csv"
+      x: "Time"
+      columns: ["Survey table 1 (%)", "Survey table 2 (%)"]
+      xAxisName: "Hour"
+      yAxisName: "Vehicles connected (%)"
+    - type: "bar"
+      title: "Fig. 2b Measured charge"
+      dataset: "paperfigs/fig2b_charge.csv"
+      x: "Hours since plug-in"
+      columns: ["Battery power (kW)"]
+      xAxisName: "Hours since plug-in"
+      yAxisName: "Battery power (kW)"
+    - type: "line"
+      title: "Fig. 2c Dhaka easy-bike load, 2 M vehicles (MW)"
+      width: 2
+      dataset: "paperfigs/fig2c_city_load.csv"
+      x: "Time"
+      columns: ["Constant power plug-in 21-24 h", "Constant power surveyed plug-in", "Survey timing measured curve", "Agent model MATSim"]
+      xAxisName: "Hour"
+      yAxisName: "City load (MW)"
+  cap2:
     - type: "text"
-      title: "Paper figures"
-      file: "dash/md_figures.md"
+      title: ""
+      file: "paperfigs/cap2.md"
+  fig3:
+    - type: "map"
+      title: "Fig. 3a Peak per thana, 2 M vehicles (MW/km²)"
+      description: "Fleet placed by population"
+      height: 12
+      center: [90.41, 23.78]
+      zoom: 10.6
+      shapes:
+        file: "dash/thanas.geojson"
+        join: "thana"
+      datasets:
+        d: "dash/thanas.csv"
+      display:
+        fill:
+          dataset: "d"
+          columnName: "peak_MW_per_km2_population"
+          join: "thana"
+          colorRamp:
+            ramp: "Magma"
+            steps: 6
+            breakpoints: "2,4,8,12,16"
+    - type: "map"
+      title: "Fig. 3b DPDC feeders, peak vs. transformer capacity (%)"
+      description: "Household load not included"
+      height: 12
+      center: [90.42, 23.73]
+      zoom: 11.4
+      shapes:
+        file: "dash/dpdc_feeders.geojson"
+        join: "feeder"
+      datasets:
+        d: "paperfigs/fig3b_feeders.csv"
+      display:
+        fill:
+          dataset: "d"
+          columnName: "peak_pct_of_capacity"
+          join: "feeder"
+          colorRamp:
+            ramp: "YlOrRd"
+            steps: 5
+            breakpoints: "10,20,50,100"
+  cap3:
+    - type: "text"
+      title: ""
+      file: "paperfigs/cap3.md"
+  fig4:
+    - type: "line"
+      title: "Fig. 4a Charging strategies, 2 M vehicles (MW)"
+      width: 1
+      dataset: "paperfigs/fig4a_strategies.csv"
+      x: "Time"
+      columns: ["Uncontrolled", "Timer from 23:00", "Lowest bill ToU only", "Local spread rule", "Lowest peak (LP)"]
+      xAxisName: "Hour"
+      yAxisName: "Dhaka easy-bike load (MW)"
+    - type: "line"
+      title: "Fig. 4b National system (GW)"
+      width: 1
+      dataset: "paperfigs/fig4b_national.csv"
+      x: "Time"
+      columns: ["National demand PGCB (GW)", "With uncontrolled easy-bikes (GW)", "With valley filling (GW)"]
+      xAxisName: "Hour"
+      yAxisName: "National demand (GW)"
+  cap4:
+    - type: "text"
+      title: ""
+      file: "paperfigs/cap4.md"
+  fig5line:
+    - type: "plotly"
+      title: "Fig. 5a Manda (30608): Max. line loading (%)"
+      datasets:
+        v: "paperfigs/fig5_manda_line.csv"
+      traces:
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.No_easy_bikes", name: "No easy-bikes", line: {color: "#8A8A8A", width: 2}}
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.Uncontrolled", name: "Uncontrolled", line: {color: "#D9762B", width: 2}}
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.Coordinated", name: "Coordinated", line: {color: "#2F6FB5", width: 2}}
+      layout:
+        xaxis: {title: {text: "Hour"}}
+        yaxis: {title: {text: "Max. line loading (%)"}, range: [0, 270]}
+        shapes:
+          - {type: "line", xref: "paper", x0: 0, x1: 1, y0: 100, y1: 100, line: {color: "#555555", dash: "dash", width: 1}}
+    - type: "plotly"
+      title: "Fig. 5b Matuail (41206): Max. line loading (%)"
+      datasets:
+        v: "paperfigs/fig5_matuail_line.csv"
+      traces:
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.No_easy_bikes", name: "No easy-bikes", line: {color: "#8A8A8A", width: 2}}
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.Uncontrolled", name: "Uncontrolled", line: {color: "#D9762B", width: 2}}
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.Coordinated", name: "Coordinated", line: {color: "#2F6FB5", width: 2}}
+      layout:
+        xaxis: {title: {text: "Hour"}}
+        yaxis: {title: {text: "Max. line loading (%)"}, range: [0, 270]}
+        shapes:
+          - {type: "line", xref: "paper", x0: 0, x1: 1, y0: 100, y1: 100, line: {color: "#555555", dash: "dash", width: 1}}
+    - type: "plotly"
+      title: "Fig. 5c Boishakhi (20206): Max. line loading (%)"
+      datasets:
+        v: "paperfigs/fig5_boishakhi_line.csv"
+      traces:
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.No_easy_bikes", name: "No easy-bikes", line: {color: "#8A8A8A", width: 2}}
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.Uncontrolled", name: "Uncontrolled", line: {color: "#D9762B", width: 2}}
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.Coordinated", name: "Coordinated", line: {color: "#2F6FB5", width: 2}}
+      layout:
+        xaxis: {title: {text: "Hour"}}
+        yaxis: {title: {text: "Max. line loading (%)"}, range: [0, 270]}
+        shapes:
+          - {type: "line", xref: "paper", x0: 0, x1: 1, y0: 100, y1: 100, line: {color: "#555555", dash: "dash", width: 1}}
+  fig5voltage:
+    - type: "plotly"
+      title: "Fig. 5a Manda (30608): Min. DT voltage (pu)"
+      datasets:
+        v: "paperfigs/fig5_manda_voltage.csv"
+      traces:
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.No_easy_bikes", name: "No easy-bikes", line: {color: "#8A8A8A", width: 2}}
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.Uncontrolled", name: "Uncontrolled", line: {color: "#D9762B", width: 2}}
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.Coordinated", name: "Coordinated", line: {color: "#2F6FB5", width: 2}}
+      layout:
+        xaxis: {title: {text: "Hour"}}
+        yaxis: {title: {text: "Min. DT voltage (pu)"}, range: [0.88, 1.0]}
+        shapes:
+          - {type: "line", xref: "paper", x0: 0, x1: 1, y0: 0.95, y1: 0.95, line: {color: "#555555", dash: "dash", width: 1}}
+          - {type: "line", xref: "paper", x0: 0, x1: 1, y0: 0.9, y1: 0.9, line: {color: "#555555", dash: "dot", width: 1}}
+    - type: "plotly"
+      title: "Fig. 5b Matuail (41206): Min. DT voltage (pu)"
+      datasets:
+        v: "paperfigs/fig5_matuail_voltage.csv"
+      traces:
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.No_easy_bikes", name: "No easy-bikes", line: {color: "#8A8A8A", width: 2}}
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.Uncontrolled", name: "Uncontrolled", line: {color: "#D9762B", width: 2}}
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.Coordinated", name: "Coordinated", line: {color: "#2F6FB5", width: 2}}
+      layout:
+        xaxis: {title: {text: "Hour"}}
+        yaxis: {title: {text: "Min. DT voltage (pu)"}, range: [0.88, 1.0]}
+        shapes:
+          - {type: "line", xref: "paper", x0: 0, x1: 1, y0: 0.95, y1: 0.95, line: {color: "#555555", dash: "dash", width: 1}}
+          - {type: "line", xref: "paper", x0: 0, x1: 1, y0: 0.9, y1: 0.9, line: {color: "#555555", dash: "dot", width: 1}}
+    - type: "plotly"
+      title: "Fig. 5c Boishakhi (20206): Min. DT voltage (pu)"
+      datasets:
+        v: "paperfigs/fig5_boishakhi_voltage.csv"
+      traces:
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.No_easy_bikes", name: "No easy-bikes", line: {color: "#8A8A8A", width: 2}}
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.Uncontrolled", name: "Uncontrolled", line: {color: "#D9762B", width: 2}}
+        - {type: "scatter", mode: "lines", x: "$v.Time", y: "$v.Coordinated", name: "Coordinated", line: {color: "#2F6FB5", width: 2}}
+      layout:
+        xaxis: {title: {text: "Hour"}}
+        yaxis: {title: {text: "Min. DT voltage (pu)"}, range: [0.88, 1.0]}
+        shapes:
+          - {type: "line", xref: "paper", x0: 0, x1: 1, y0: 0.95, y1: 0.95, line: {color: "#555555", dash: "dash", width: 1}}
+          - {type: "line", xref: "paper", x0: 0, x1: 1, y0: 0.9, y1: 0.9, line: {color: "#555555", dash: "dot", width: 1}}
+  cap5:
+    - type: "text"
+      title: ""
+      file: "paperfigs/cap5.md"
+  fig6:
+    - type: "bar"
+      title: "Fig. 6a Monte Carlo, 20,000 draws"
+      dataset: "paperfigs/fig6a_montecarlo.csv"
+      x: "City peak (MW)"
+      columns: ["Share of draws (%)"]
+      xAxisName: "City peak (MW)"
+      yAxisName: "Share of draws (%)"
+    - type: "bar"
+      title: "Fig. 6b Drivers"
+      dataset: "paperfigs/fig6b_drivers.csv"
+      x: "Input"
+      columns: ["Rank correlation with peak"]
+      xAxisName: ""
+      yAxisName: "Rank correlation with peak"
+    - type: "bar"
+      title: "Fig. 6c Calibration test: median error"
+      dataset: "paperfigs/fig6c_calibration.csv"
+      x: "Case"
+      columns: ["Median error night energy (%)"]
+      xAxisName: ""
+      yAxisName: "Median error, night energy (%)"
+    - type: "bar"
+      title: "Fig. 6c Calibration test: coverage"
+      dataset: "paperfigs/fig6c_calibration.csv"
+      x: "Case"
+      columns: ["Truth inside 90 % interval (%)"]
+      xAxisName: ""
+      yAxisName: "Truth inside 90 % interval (%)"
+  cap6:
+    - type: "text"
+      title: ""
+      file: "paperfigs/cap6.md"

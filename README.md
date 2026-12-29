@@ -94,7 +94,7 @@ Nothing is uploaded: SimWrapper runs in the browser and reads the files from you
 | <img src="figures/simwrapper/15_optimised_charging.jpg" width="100%"> | <img src="figures/simwrapper/16_calibration.jpg" width="100%"> |
 | **15. Optimised charging.** Load under each charging strategy, scenario table, feeder maps before and after coordination. Pointer: lowest possible peak, 1,611 MW. | **16. Calibration.** Synthetic recovery test of the feeder calibration and the agent model checked against the survey. |
 | <img src="figures/simwrapper/17_feeder_power_flow.jpg" width="100%"> | <img src="figures/simwrapper/18_figures.jpg" width="100%"> |
-| **17. Feeder power flow.** Line loading and voltage on three rebuilt DPDC 11 kV feeders, single-line diagrams, results table. | **18. Figures.** Figs. 2–6 of the paper with their captions and links to the matching interactive tabs. |
+| **17. Feeder power flow.** Line loading and voltage on three rebuilt DPDC 11 kV feeders, single-line diagrams, results table. | **18. Figures.** Figs. 2–6 of the paper as interactive charts and maps, drawn from the same data, with the paper's captions. Pointer: agent model, 2,054 MW at 00:45 (Fig. 2c). |
 
 The dashboards are the `output/dashboard-*.yaml` files; each reads the CSV, GeoJSON and Markdown files next to it
 in `output/`. Pictures in the text panels are embedded, so the folder works on any computer.
@@ -218,7 +218,7 @@ All commands run from the repository root.
 | Feeder power flow | `python src/dpdc_feeder_powerflow.py`<br>`python src/dpdc_feeder_powerflow.py topology` | `output/feeder_powerflow/` | ~2 min each |
 | Calibration test | `python src/calibrate_feeder.py --synthetic`<br>`python src/check_agent_vs_survey.py` | `output/calibration/` | ~5 min |
 | Paper figures | `python src/figures/make_paper_figs.py` | `figures/` | |
-| Dashboard data | `python src/simwrapper_dashboards.py`<br>`python src/simwrapper_extras.py`<br>`python src/simwrapper_result_tables.py`<br>`python src/embed_dashboard_images.py` | `output/` | |
+| Dashboard data | `python src/simwrapper_dashboards.py`<br>`python src/simwrapper_extras.py`<br>`python src/simwrapper_result_tables.py`<br>`python src/simwrapper_paper_figs.py`<br>`python src/embed_dashboard_images.py` | `output/` | |
 
 The website is SimWrapper ([GPL-3.0](https://github.com/simwrapper/simwrapper)) with `output/` inside it, built by
 `bash site/build_site.sh push` and served by GitHub Pages from the `gh-pages` branch of

@@ -114,7 +114,7 @@ pr.to_csv(f"{DST}/parameters.csv", index=False)
 # figures: the paper's figures (v3), reduced for the web; other pictures only where no interactive chart shows the same
 from PIL import Image
 FIGS = "report/paper/figs" if os.path.isdir("report/paper/figs") else "figures"
-for n in ["fig1_framework", "fig2_inputs_load", "fig3_maps", "fig4_coordination", "fig5_powerflow", "fig6_uncertainty_calibration"]:
+for n in ["fig1_framework"]:                       # Figs. 2-6 are drawn interactively by src/simwrapper_paper_figs.py
     im = Image.open(f"{FIGS}/{n}.png").convert("RGB")
     im.thumbnail((1800, 1800))
     im.save(f"{DST}/paper_{n}.png", optimize=True)
@@ -122,7 +122,8 @@ for src, name in [("output/survey_model/grid_impact/fig_dhaka_substations.png", 
                   ("output/survey_model/grid_impact/fig_daily_2000.png", "fig_test_feeder_day.png")]:
     if os.path.exists(src):
         shutil.copy(src, f"{DST}/{name}")
-for old in ["fig_load_day.png", "fig_overview.png", "fig_workplan.png", "fig_dpdc_feeders.png", "fig_test_feeder_sweep.png",
+for old in ["paper_fig2_inputs_load.png", "paper_fig3_maps.png", "paper_fig4_coordination.png", "paper_fig5_powerflow.png",
+            "paper_fig6_uncertainty_calibration.png", "md_figures.md", "fig_load_day.png", "fig_overview.png", "fig_workplan.png", "fig_dpdc_feeders.png", "fig_test_feeder_sweep.png",
             "fig_population_density.png", "fig_workflow.png", "fig_workflow.svg"]:
     if os.path.exists(f"{DST}/{old}"):
         os.remove(f"{DST}/{old}")                  # replaced by the paper figures or shown by an interactive chart

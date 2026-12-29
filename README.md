@@ -40,7 +40,7 @@ a measured charge curve, and follows the load down to the city's 11 kV feeders:
 5. **Calibration.** A Bayesian method that estimates the fleet's night energy from one week of feeder data, tested on
    synthetic feeders (median error 2–4 %).
 
-<p align="center"><img src="figures/fig1_framework.png" width="90%" alt="Problem, modelling framework and users"></p>
+<p align="center"><img src="figures/fig1_framework_word.png" width="90%" alt="Problem, modelling framework and users"></p>
 <p align="center"><sub>Fig. 1. Problem, modelling framework and users. Five models (A–E) turn open and published data into results for grid and transport policy.</sub></p>
 
 ---
@@ -94,7 +94,7 @@ Nothing is uploaded: SimWrapper runs in the browser and reads the files from you
 | <img src="figures/simwrapper/15_optimised_charging.jpg" width="100%"> | <img src="figures/simwrapper/16_calibration.jpg" width="100%"> |
 | **15. Optimised charging.** Load under each charging strategy, scenario table, feeder maps before and after coordination. Pointer: lowest possible peak, 1,611 MW. | **16. Calibration.** Synthetic recovery test of the feeder calibration and the agent model checked against the survey. |
 | <img src="figures/simwrapper/17_feeder_power_flow.jpg" width="100%"> | <img src="figures/simwrapper/18_figures.jpg" width="100%"> |
-| **17. Feeder power flow.** Line loading and voltage on three rebuilt DPDC 11 kV feeders, single-line diagrams, results table. | **18. Figures.** Figs. 2–6 of the paper as interactive charts and maps, drawn from the same data, with the paper's captions. Pointer: agent model, 2,054 MW at 00:45 (Fig. 2c). |
+| **17. Feeder power flow.** Line loading and voltage on three rebuilt DPDC 11 kV feeders, single-line diagrams, results table. | **18. Figures.** Figs. 2–6 of the paper as interactive charts and maps, drawn from the same data with the paper's colours, axes and captions. Pointer: agent model, 2,171 MW at 23:30 (Fig. 2c). |
 
 The dashboards are the `output/dashboard-*.yaml` files; each reads the CSV, GeoJSON and Markdown files next to it
 in `output/`. Pictures in the text panels are embedded, so the folder works on any computer.

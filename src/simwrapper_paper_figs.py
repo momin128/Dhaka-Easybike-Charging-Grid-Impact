@@ -60,6 +60,7 @@ w(f4a.iloc[20:85], "fig4a_strategies.csv")
 f4b = pd.DataFrame({"Time": op.time, "National demand PGCB (GW)": (nat / 1000).round(3),
                     "With uncontrolled easy-bikes (GW)": ((nat + Sx("Uncontrolled")) / 1000).round(3),
                     "With valley filling (GW)": ((nat + Sx("Optimised: fill the national night valley")) / 1000).round(3)})
+f4b["Base (GW)"] = 8.0                                              # lower edge of the paper's y-axis (fill drawn down to it)
 w(f4b.iloc[20:85], "fig4b_national.csv")
 
 # ---- Fig. 5 -------------------------------------------------------------------------------------
@@ -91,46 +92,60 @@ w(pd.DataFrame({"Case": [n for _, n in CASES],
                 "Median absolute error (%)": [rc.loc[k, "median_abs_error_pct"] for k, _ in CASES],
                 "Truth inside 90 % interval (%)": [rc.loc[k, "coverage_90pct"] for k, _ in CASES]}), "fig6c_calibration.csv")
 
-# ---- dashboard --------------------------------------------------------------------------------
+# ---- dashboard: plotly panels styled like the paper figures (src/figures/make_paper_figs.py) --------
+import json
+
 S = pd.read_csv("output/survey_model/summary.csv").set_index("key")["value"]
+RUN = pd.read_csv("output/matsim/run_info.csv").set_index("Item").Value
 p5, p50, p95 = (float(S[k]) for k in ["peak_MW_p5", "peak_MW_p50", "peak_MW_p95"])
+BLUE, ORANGE, GREY, DARK, LBLUE, GREEN, PURPLE, LGREY = "#1F5FA8", "#D9762B", "#8C8C8C", "#222222", "#8DB3DD", "#2E7D4F", "#7B4FA0", "#C9C6BC"
+fmt = lambda v: f"{float(v):,.0f}"
+J = lambda o: json.dumps(o, ensure_ascii=False)
 
 
-def line(title, ds, cols, desc="", xname="Time", yname="", x="Time", width=1):
-    c = ", ".join(f'"{k}"' for k in cols)
-    return (f'    - type: "line"\n      title: "{title}"\n' + (f'      description: "{desc}"\n' if desc else "") + f'      width: {width}\n' +
-            f'      dataset: "paperfigs/{ds}"\n      x: "{x}"\n      columns: [{c}]\n      xAxisName: "{xname}"\n      yAxisName: "{yname}"\n')
+def ln(ds, col, name, color, dash="solid", width=2, shape="linear", x="Time"):
+    return {"type": "scatter", "mode": "lines", "x": f"${ds}.{x}", "y": f"${ds}.{col}", "name": name,
+            "line": {"color": color, "dash": dash, "width": width, "shape": shape}}
 
 
-def bar(title, ds, x, cols, desc="", xname="", yname=""):
-    c = ", ".join(f'"{k}"' for k in cols)
-    return (f'    - type: "bar"\n      title: "{title}"\n' + (f'      description: "{desc}"\n' if desc else "") +
-            f'      dataset: "paperfigs/{ds}"\n      x: "{x}"\n      columns: [{c}]\n      xAxisName: "{xname}"\n      yAxisName: "{yname}"\n')
+def anchor(xs, ys):
+    """Invisible points that make SimWrapper's autorange cover the paper's axis range (it ignores layout ranges)."""
+    return {"type": "scatter", "mode": "markers", "x": xs, "y": ys, "marker": {"opacity": 0}, "showlegend": False, "hoverinfo": "skip"}
 
 
-def mapp(title, desc, shapes, join, ds, col, breaks, ramp, center, zoom):
+INSIDE_TL = {"x": 0.02, "y": 0.98, "xanchor": "left", "yanchor": "top", "bgcolor": "rgba(255,255,255,0.7)"}
+INSIDE_TR = {"x": 0.98, "y": 0.98, "xanchor": "right", "yanchor": "top", "bgcolor": "rgba(255,255,255,0.7)"}
+INSIDE_BC = {"x": 0.5, "y": 0.04, "xanchor": "center", "yanchor": "bottom", "bgcolor": "rgba(255,255,255,0.7)"}
+
+
+def panel(title, datasets, traces, layout, width=1):
+    y = f'    - type: "plotly"\n      title: "{title}"\n      width: {width}\n      datasets:\n'
+    y += "".join(f'        {k}: "paperfigs/{v}"\n' for k, v in datasets.items())
+    y += "      traces:\n" + "".join(f"        - {J(t)}\n" for t in traces)
+    y += f"      layout: {J(layout)}\n"
+    return y
+
+
+def axes(xt="Hour", yt="", yr=None, ticks=None, xr=None, ycat=False, legend=None):
+    xa = {"title": {"text": xt}}
+    if ticks: xa.update({"tickmode": "array", "tickvals": ticks, "ticktext": [t[:2] for t in ticks], "tickangle": 0})
+    if xr: xa.update({"range": xr, "autorange": False})
+    ya = {"title": {"text": yt}, "gridcolor": "#E6E6E6"}
+    if yr: ya.update({"range": yr, "autorange": False})
+    if ycat: ya.update({"automargin": True})
+    return {"xaxis": xa, "yaxis": ya, "legend": legend or {"orientation": "h", "y": -0.3}, "showlegend": legend is not None}
+
+
+def mapp(title, desc, shapes, join, ds, col, breaks, colors, center, zoom):
     return (f'    - type: "map"\n      title: "{title}"\n      description: "{desc}"\n      height: 12\n'
             f'      center: {center}\n      zoom: {zoom}\n      shapes:\n        file: "{shapes}"\n        join: "{join}"\n'
             f'      datasets:\n        d: "{ds}"\n      display:\n        fill:\n          dataset: "d"\n          columnName: "{col}"\n'
-            f'          join: "{join}"\n          colorRamp:\n            ramp: "{ramp}"\n            steps: {len(breaks.split(",")) + 1}\n'
+            f'          join: "{join}"\n          fixedColors: {J(colors)}\n          colorRamp:\n            steps: {len(colors)}\n'
             f'            breakpoints: "{breaks}"\n')
 
 
-COL5 = {"No_easy_bikes": ("No easy-bikes", "#8A8A8A"), "Uncontrolled": ("Uncontrolled", "#D9762B"), "Coordinated": ("Coordinated", "#2F6FB5")}
-
-
-def plotly5(title, ds, yname, yrange, limits):
-    t = "".join(f'        - {{type: "scatter", mode: "lines", x: "$v.Time", y: "$v.{c}", name: "{n}", line: {{color: "{col}", width: 2}}}}\n'
-                for c, (n, col) in COL5.items())
-    shp = "".join(f'          - {{type: "line", xref: "paper", x0: 0, x1: 1, y0: {v}, y1: {v}, line: {{color: "#555555", dash: "{d}", width: 1}}}}\n'
-                  for v, d in limits)
-    return (f'    - type: "plotly"\n      title: "{title}"\n      datasets:\n        v: "paperfigs/{ds}"\n      traces:\n{t}'
-            f'      layout:\n        xaxis: {{title: {{text: "Hour"}}}}\n        yaxis: {{title: {{text: "{yname}"}}, range: {yrange}}}\n'
-            f'        shapes:\n{shp}')
-
-
-def caption(text):
-    return f'    - type: "text"\n      title: ""\n      file: "paperfigs/{text}"\n'
+def caption(name):
+    return f'    - type: "text"\n      title: ""\n      file: "paperfigs/{name}"\n'
 
 
 CAP = {
@@ -143,31 +158,100 @@ CAP = {
 for k, v in CAP.items():
     open(f"{D}/{k}", "w", encoding="utf-8").write(v.replace("(c)", "(c\u200b)") + "\n")
 
+# extra columns for numeric axes
+f2b = pd.DataFrame({"Hour": range(len(cc) + 1), "Battery power (kW)": list(cc.dc_power_kW.round(3)) + [round(cc.dc_power_kW.iloc[-1], 3)]})
+w(f2b, "fig2b_charge.csv")
+h6 = pd.read_csv(f"{D}/fig6a_montecarlo.csv")
+h6["Bin centre (MW)"] = h6["City peak (MW)"].str.split(" to ").str[0].astype(float) + 125
+w(h6, "fig6a_montecarlo.csv")
+d6 = pd.read_csv(f"{D}/fig6b_drivers.csv").iloc[::-1]                     # smallest first: largest bar on top, as in the paper
+w(d6, "fig6b_drivers.csv")
+c6 = pd.read_csv(f"{D}/fig6c_calibration.csv").iloc[::-1]
+w(c6, "fig6c_calibration.csv")
+
+T2 = ["18:00", "21:00", "00:00", "03:00", "06:00", "09:00"]
+T12 = ["12:00", "15:00", "18:00", "21:00", "00:00", "03:00", "06:00", "09:00"]
+T4 = ["17:00", "20:00", "23:00", "02:00", "05:00", "08:00"]
+
 y = ('header:\n  tab: "Figures"\n  title: "Figures of the paper (interactive)"\n'
-     '  description: "Figs. 2-6 of the paper drawn from the same data; move the mouse over a chart or map to read the values. Fig. 1 is on the Overview tab."\n'
+     '  description: "Figs. 2-6 of the paper, drawn from the same data with the same colours and axes; move the mouse over a chart or map to read the values. Fig. 1 is on the Overview tab."\n'
      'layout:\n')
-y += "  fig2:\n" + line("Fig. 2a Surveyed plug-in", "fig2a_plugin.csv", list(ARR), yname="Vehicles connected (%)", xname="Hour") \
-    + bar("Fig. 2b Measured charge", "fig2b_charge.csv", "Hours since plug-in", ["Battery power (kW)"], xname="Hours since plug-in", yname="Battery power (kW)") \
-    + line("Fig. 2c Dhaka easy-bike load, 2 M vehicles (MW)", "fig2c_city_load.csv", list(f2c.columns[1:]), yname="City load (MW)", xname="Hour", width=2)
+
+y += "  fig2:\n"
+y += panel("Fig. 2a Surveyed plug-in", {"a": "fig2a_plugin.csv"},
+           [ln("a", "Survey table 1 (%)", "Survey table 1", BLUE), ln("a", "Survey table 2 (%)", "Survey table 2", BLUE, "dash"), anchor(["18:00", "18:00"], [0, 105])],
+           axes(yt="Vehicles connected (%)", ticks=T2, legend=INSIDE_BC))
+y += panel("Fig. 2b Measured charge", {"b": "fig2b_charge.csv"},
+           [ln("b", "Battery power (kW)", "Battery power", ORANGE, shape="hv", x="Hour"), anchor([0, 0], [0, 1.3])],
+           axes(xt="Hours since plug-in", yt="Battery power (kW)"))
+y += panel("Fig. 2c Dhaka easy-bike load, 2 M vehicles", {"c": "fig2c_city_load.csv"},
+           [ln("c", "Constant power plug-in 21-24 h", f"Constant power, plug-in 21–24 h ({fmt(ref.uniform_21_24_MW.max())} MW)", GREY, "dash", 1.5),
+            ln("c", "Constant power surveyed plug-in", f"Constant power, surveyed plug-in ({fmt(ref.survey_constant_MW.max())} MW)", GREY, "dot", 1.8),
+            ln("c", "Survey timing measured curve", f"Survey timing, measured curve ({fmt(S.peak_uncontrolled_MW)} MW)", BLUE, width=2.5),
+            ln("c", "Agent model MATSim", f"Agent model, MATSim ({fmt(RUN['Grid peak, full fleet (MW)'])} MW)", ORANGE, width=1.8),
+            anchor(["12:00", "12:00"], [0, 3300])],
+           axes(yt="City load (MW)", ticks=T12, legend=INSIDE_TL), width=2)
 y += "  cap2:\n" + caption("cap2.md")
-y += "  fig3:\n" + mapp("Fig. 3a Peak per thana, 2 M vehicles (MW/km²)", "Fleet placed by population", "dash/thanas.geojson", "thana", "dash/thanas.csv",
-                        "peak_MW_per_km2_population", "2,4,8,12,16", "Magma", "[90.41, 23.78]", 10.6) \
-    + mapp("Fig. 3b DPDC feeders, peak vs. transformer capacity (%)", "Household load not included", "dash/dpdc_feeders.geojson", "feeder",
-           "paperfigs/fig3b_feeders.csv", "peak_pct_of_capacity", "10,20,50,100", "YlOrRd", "[90.42, 23.73]", 11.4)
+
+y += "  fig3:\n"
+y += mapp("Fig. 3a Peak per thana, 2 M vehicles (MW/km²)", "Fleet placed by population", "dash/thanas.geojson", "thana", "dash/thanas.csv",
+          "peak_MW_per_km2_population", "2,4,8,12,16", ["#FDE9B8", "#FBC46A", "#F28E2B", "#D1495B", "#8E2C6B", "#3B1C4A"], "[90.41, 23.78]", 10.6)
+y += mapp("Fig. 3b DPDC feeders, peak vs. transformer capacity (%)", "Household load not included", "dash/dpdc_feeders.geojson", "feeder",
+          "paperfigs/fig3b_feeders.csv", "peak_pct_of_capacity", "10,20,50,100", ["#FFF5D6", "#FBD38A", "#F28E2B", "#C0392B", "#6E1A1A"], "[90.42, 23.73]", 11.4)
 y += "  cap3:\n" + caption("cap3.md")
-y += "  fig4:\n" + line("Fig. 4a Charging strategies, 2 M vehicles (MW)", "fig4a_strategies.csv", list(f4a.columns[1:]), yname="Dhaka easy-bike load (MW)", xname="Hour") \
-    + line("Fig. 4b National system (GW)", "fig4b_national.csv", list(f4b.columns[1:]), yname="National demand (GW)", xname="Hour")
+
+L4 = [("Uncontrolled", GREY, "solid", 1.6), ("Timer from 23:00", ORANGE, "dash", 1.6), ("Lowest bill ToU only", PURPLE, "dot", 1.8),
+      ("Local spread rule", LBLUE, "solid", 2.0), ("Lowest peak (LP)", BLUE, "solid", 2.5)]
+NAME4 = {"Lowest bill ToU only": "Lowest bill, ToU only"}
+y += "  fig4:\n"
+y += panel("Fig. 4a Charging strategies, 2 M vehicles", {"s": "fig4a_strategies.csv"},
+           [ln("s", c, f"{NAME4.get(c, c)} ({fmt(f4a[c].max())} MW)", col, dash, wd) for c, col, dash, wd in L4] + [anchor(["17:00", "17:00"], [0, 2700])],
+           axes(yt="Dhaka easy-bike load (MW)", ticks=T4, legend={"orientation": "h", "y": -0.3}))
+nat_tr = ln("n", "National demand PGCB (GW)", "National demand (PGCB)", "#BBBBBB", width=1)
+nat_tr.update({"fill": "tonexty", "fillcolor": "rgba(200,200,200,0.5)"})     # filled down to an invisible 8 GW base line
+y += panel("Fig. 4b National system", {"n": "fig4b_national.csv"},
+           [{"type": "scatter", "mode": "lines", "x": "$n.Time", "y": "$n.Base (GW)", "line": {"width": 0}, "showlegend": False, "hoverinfo": "skip"},
+            nat_tr,
+            ln("n", "With uncontrolled easy-bikes (GW)", f"+ uncontrolled ({f4b['With uncontrolled easy-bikes (GW)'].max():.1f} GW)", GREY, width=1.8),
+            ln("n", "With valley filling (GW)", f"+ valley filling ({f4b['With valley filling (GW)'].max():.1f} GW)", GREEN, width=2.2),
+            anchor(["17:00", "17:00"], [8, 15.5])],
+           axes(yt="National demand (GW)", ticks=T4, legend={"orientation": "h", "y": -0.3}))
 y += "  cap4:\n" + caption("cap4.md")
-for tag, yname, yr, lim in [("line", "Max. line loading (%)", "[0, 270]", [(100, "dash")]),
-                             ("voltage", "Min. DT voltage (pu)", "[0.88, 1.0]", [(0.95, "dash"), (0.90, "dot")])]:
+
+COL5 = {"No_easy_bikes": ("No easy-bikes", GREY, 1.5), "Uncontrolled": ("Uncontrolled", ORANGE, 2.2), "Coordinated": ("Coordinated", BLUE, 2.2)}
+T5 = ["17:00", "21:00", "01:00", "05:00", "09:00"]
+for tag, yname, yr, lim in [("line", "Max. line loading (%)", None, [(100, "dash", DARK)]),
+                            ("voltage", "Min. DT voltage (pu)", [0.88, 1.0], [(0.95, "dash", DARK), (0.90, "dot", GREY)])]:
     y += f"  fig5{tag}:\n"
     for j, (fid, nm) in enumerate(NAMES.items()):
-        y += plotly5(f"Fig. 5{'abc'[j]} {nm} ({fid}): {yname}", f"fig5_{nm.lower()}_{tag}.csv", yname, yr, lim)
+        lay = axes(yt=yname, ticks=T5, legend=INSIDE_TR if (tag == "line" and j == 2) else None)
+        lay["shapes"] = [{"type": "line", "xref": "paper", "x0": 0, "x1": 1, "y0": v, "y1": v, "line": {"color": c, "dash": d, "width": 1}} for v, d, c in lim]
+        y += panel(f"Fig. 5{'abc'[j]} {nm} ({fid}): {yname}", {"v": f"fig5_{nm.lower()}_{tag}.csv"},
+                   [ln("v", k, n, c, width=wd) for k, (n, c, wd) in COL5.items()] + ([anchor(["17:00", "17:00"], yr)] if yr else []), lay)
 y += "  cap5:\n" + caption("cap5.md")
-y += "  fig6:\n" + bar("Fig. 6a Monte Carlo, 20,000 draws", "fig6a_montecarlo.csv", "City peak (MW)", ["Share of draws (%)"], xname="City peak (MW)", yname="Share of draws (%)") \
-    + bar("Fig. 6b Drivers", "fig6b_drivers.csv", "Input", ["Rank correlation with peak"], yname="Rank correlation with peak") \
-    + bar("Fig. 6c Calibration test: median error", "fig6c_calibration.csv", "Case", ["Median error night energy (%)"], yname="Median error, night energy (%)") \
-    + bar("Fig. 6c Calibration test: coverage", "fig6c_calibration.csv", "Case", ["Truth inside 90 % interval (%)"], yname="Truth inside 90 % interval (%)")
+
+y += "  fig6:\n"
+lay = axes(xt="City peak (MW)", yt="Share of draws (%)")
+lay["shapes"] = [{"type": "line", "yref": "paper", "y0": 0, "y1": 1, "x0": v, "x1": v, "line": {"color": BLUE, "dash": d, "width": 1.2}}
+                 for v, d in [(p5, "dash"), (p50, "solid"), (p95, "dash")]]
+lay["annotations"] = [{"x": v, "y": 1.04, "yref": "paper", "text": t, "showarrow": False, "font": {"color": BLUE, "size": 11}}
+                      for v, t in [(p5, "P5"), (p50, "P50"), (p95, "P95")]]
+y += panel("Fig. 6a Monte Carlo, 20,000 draws", {"h": "fig6a_montecarlo.csv"},
+           [{"type": "bar", "x": "$h.Bin centre (MW)", "y": "$h.Share of draws (%)", "name": "Share of draws", "width": 240,
+             "marker": {"color": LGREY}, "customdata": "$h.City peak (MW)", "hovertemplate": "%{customdata} MW: %{y:.1f} %<extra></extra>"}], lay)
+lay = axes(xt="Rank correlation with peak", yt="", ycat=True)
+y += panel("Fig. 6b Drivers", {"d": "fig6b_drivers.csv"},
+           [{"type": "bar", "orientation": "h", "x": "$d.Rank correlation with peak", "y": "$d.Input", "name": "Spearman rank correlation",
+             "marker": {"color": [BLUE if i == "Fleet size" else LGREY for i in d6.Input]}}], lay)
+lay = axes(xt="Median error, night energy (%)", yt="", ycat=True)
+lay["annotations"] = [{"x": 0.3, "y": c, "text": f"{v:.0f}% cov.", "showarrow": False, "xanchor": "left", "font": {"size": 11}}
+                      for c, v in zip(c6.Case, c6["Truth inside 90 % interval (%)"])]
+y += panel("Fig. 6c Calibration test", {"k": "fig6c_calibration.csv"},
+           [{"type": "bar", "orientation": "h", "x": "$k.Median error night energy (%)", "y": "$k.Case", "name": "Median error",
+             "marker": {"color": [BLUE if c.startswith("Matched") else LGREY for c in c6.Case]},
+             "customdata": "$k.Truth inside 90 % interval (%)",
+             "hovertemplate": "%{y}: median error %{x:.1f} %, truth inside 90 % interval %{customdata:.0f} %<extra></extra>"},
+            anchor([-9, 6], [c6.Case.iloc[0]] * 2)], lay)
 y += "  cap6:\n" + caption("cap6.md")
 open("output/dashboard-18.yaml", "w", encoding="utf-8").write(y)
 print("written", sorted(os.listdir(D)))

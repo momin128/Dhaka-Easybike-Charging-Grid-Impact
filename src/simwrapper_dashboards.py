@@ -115,7 +115,8 @@ pr.to_csv(f"{DST}/parameters.csv", index=False)
 from PIL import Image
 FIGS = "report/paper/figs" if os.path.isdir("report/paper/figs") else "figures"
 for n in ["fig1_framework"]:                       # Figs. 2-6 are drawn interactively by src/simwrapper_paper_figs.py
-    im = Image.open(f"{FIGS}/{n}.png").convert("RGB")
+    src = f"{FIGS}/{n}_word.png" if os.path.exists(f"{FIGS}/{n}_word.png") else f"{FIGS}/{n}.png"   # the version in the Word paper
+    im = Image.open(src).convert("RGB")
     im.thumbnail((1800, 1800))
     im.save(f"{DST}/paper_{n}.png", optimize=True)
 for src, name in [("output/survey_model/grid_impact/fig_dhaka_substations.png", "fig_substations.png"),
